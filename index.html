@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permiso para Inasistencia a Clases</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --success: #0e9f6e;
+      --warning: #d97706;
+      --whatsapp: #25D366;
+      --danger: #f05252;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: clamp(8px, 2vw, 18px);
+      line-height: 1.4;
+    }
+
+    img, video, iframe, svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1450px;
+      margin: 0 auto;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 auto 14px;
+      flex-wrap: wrap;
+      max-width: 980px;
+    }
+
+    .tab-btn {
+      flex: 1 1 200px;
+      padding: clamp(10px, 1.5vw, 13px) 14px;
+      border: none;
+      border-radius: 8px;
+      background: #e5e7eb;
+      color: #374151;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: clamp(0.82rem, 1.5vw, 0.92rem);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 16px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .subtab-btn {
+      flex: 1 1 180px;
+      padding: 9px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #f9fafb;
+      color: #374151;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: clamp(0.8rem, 1.4vw, 0.88rem);
+      text-align: center;
+    }
+
+    .subtab-btn.active {
+      background: #1e3a8a;
+      color: #fff;
+      border-color: #1e3a8a;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: clamp(14px, 2.5vw, 26px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      width: 100%;
+    }
+
+    #formTab {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: clamp(0.8rem, 1.4vw, 0.9rem);
+      color: #6b7280;
+      margin: 0 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(10px, 1.8vw, 16px);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: clamp(0.8rem, 1.3vw, 0.87rem);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #9ca3af;
+      font-weight: 400;
+      opacity: 0.75;
+      text-transform: none;
+    }
+
+    input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      padding: 8px;
+      font-size: 0.88rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.12);
+    }
+
+    #permisoForm input[type="text"],
+    #permisoForm textarea,
+    #permisoForm select {
+      text-transform: uppercase;
+    }
+
+    .saldo-sticky-wrap {
+      position: sticky;
+      top: 6px;
+      z-index: 20;
+      margin-bottom: 16px;
+    }
+
+    .saldo-padre-box {
+      background: #f8fafc;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.08);
+      text-align: center;
+      font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: clamp(0.84rem, 1.4vw, 0.95rem);
+      transition: opacity 0.2s, transform 0.05s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; margin-top: 12px; }
+    .btn-sm { padding: 8px 12px; font-size: clamp(0.76rem, 1.2vw, 0.82rem); }
+    .btn-approve { background: var(--success); color: #fff; }
+    .btn-reject { background: var(--danger); color: #fff; }
+    .btn-wa { background: var(--whatsapp); color: #fff; }
+
+    .alert {
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 14px;
+      display: none;
+      font-size: clamp(0.82rem, 1.3vw, 0.92rem);
+      word-break: break-word;
+    }
+
+    .alert-ok { background: #def7ec; color: #03543f; border: 1px solid #84e1bc; }
+    .alert-err { background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
+
+    .login-box {
+      max-width: 360px;
+      width: 100%;
+      margin: 16px auto;
+      text-align: center;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .selected-label {
+      font-size: clamp(0.76rem, 1.2vw, 0.82rem);
+      color: #4b5563;
+      margin-right: 4px;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 8px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.76rem, 1.2vw, 0.84rem);
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th { background: #f9fafb; font-weight: 600; }
+    #tablaBody tr { cursor: pointer; }
+    #tablaBody tr:hover { background: #f3f4f6; }
+    #tablaBody tr.selected-row { background: #dbeafe; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: clamp(0.68rem, 1.1vw, 0.74rem);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .bg-pendiente { background: #fef3c7; color: #92400e; }
+    .bg-aprobado { background: #def7ec; color: #03543f; }
+    .bg-rechazado { background: #fde8e8; color: #9b1c1c; }
+    .bg-justificada { background: #dbeafe; color: #1e40af; }
+    .bg-injustificada { background: #fee2e2; color: #991b1b; }
+    .hidden { display: none; }
+
+    .resumen-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .stat-pill {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: clamp(0.76rem, 1.2vw, 0.85rem);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .search-box { margin-bottom: 12px; }
+
+    .progress-bg {
+      width: 110px;
+      max-width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+    .fill-ok { background: var(--success); }
+    .fill-warn { background: var(--warning); }
+    .fill-danger { background: var(--danger); }
+
+    @media (max-width: 900px) {
+      .toolbar { align-items: stretch; }
+      .toolbar-actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .tabs, .subtabs { flex-direction: column; }
+      .tab-btn, .subtab-btn { flex: none; width: 100%; }
+      .panel-header h2 { text-align: center; width: 100%; }
+      .panel-header .btn { width: 100%; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar > .btn { width: 100% !important; }
+      .toolbar-actions { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+      .selected-label { grid-column: 1 / -1; text-align: center; margin-right: 0; }
+      .stat-pill { flex: 1 1 100%; }
+      .btn-sm { padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="cambiarTab('formTab', this)">Formulario (Padres)</button>
+      <button class="tab-btn" onclick="cambiarTab('adminTab', this)">Panel de Aprobación (Docente Guía)</button>
+    </div>
+
+    <!-- VISTA 1: FORMULARIO PARA PADRES -->
+    <div id="formTab" class="card">
+      <h2>Permiso para la Inasistencia a Clases</h2>
+      <p class="subtitle">Si adjunta constancia médica se reportará como <strong>JUSTIFICADA</strong> (no resta saldo); sin adjunto se reportará como <strong>INJUSTIFICADA</strong>.</p>
+
+      <div id="saldoPadreContainer" class="saldo-sticky-wrap">
+        <div class="saldo-padre-box">
+          Días disponibles: <span id="spDisponibles">30</span>
+        </div>
+      </div>
+      
+      <form id="permisoForm">
+        <div class="grid">
+          <div>
+            <label for="padre">Yo (Padre, Madre o Encargado)</label>
+            <input type="text" id="padre" required placeholder="Nombre completo">
+          </div>
+          <div>
+            <label for="dui">Nº DUI</label>
+            <input type="text" id="dui" required placeholder="00000000-0" maxlength="10" inputmode="numeric">
+          </div>
+          <div>
+            <label for="telefono">WhatsApp para notificación</label>
+            <input type="tel" id="telefono" required placeholder="Ej: 70001234" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="tel-national">
+          </div>
+          <div>
+            <label for="estudiante">Nombre del Estudiante</label>
+            <input type="text" id="estudiante" required placeholder="Nombre completo del alumno/a">
+          </div>
+          <div>
+            <label for="grado">Grado</label>
+            <select id="grado" required>
+              <option value="" disabled selected>SELECCIONE UN GRADO</option>
+              <option value="1.º GRADO">1.º GRADO</option>
+              <option value="2.º GRADO">2.º GRADO</option>
+              <option value="3.º GRADO">3.º GRADO</option>
+              <option value="4.º GRADO">4.º GRADO</option>
+              <option value="5.º GRADO">5.º GRADO</option>
+              <option value="6.º GRADO">6.º GRADO</option>
+              <option value="7.º GRADO">7.º GRADO</option>
+              <option value="8.º GRADO">8.º GRADO</option>
+              <option value="9.º GRADO">9.º GRADO</option>
+              <option value="1.º AÑO DE BACHILLERATO">1.º AÑO DE BACHILLERATO</option>
+              <option value="2.º AÑO DE BACHILLERATO">2.º AÑO DE BACHILLERATO</option>
+            </select>
+          </div>
+          <div>
+            <label for="seccion">Sección</label>
+            <select id="seccion" required>
+              <option value="" disabled selected>SELECCIONE UNA SECCIÓN</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="N/A">N/A</option>
+            </select>
+          </div>
+          <div>
+            <label for="fechaFalta">Día de inasistencia</label>
+            <input type="date" id="fechaFalta" required>
+          </div>
+          <div>
+            <label for="archivo">Constancia Médica (PDF/Imagen)</label>
+            <input type="file" id="archivo" accept=".pdf,image/*">
+          </div>
+          <div class="full">
+            <label for="razon">Por la razón siguiente</label>
+            <textarea id="razon" rows="3" required placeholder="Describa brevemente el motivo de la ausencia..."></textarea>
+          </div>
+        </div>
+        <button type="submit" id="btnEnviar" class="btn btn-primary">Enviar Solicitud de Permiso</button>
+      </form>
+      <div id="mensajeForm" class="alert"></div>
+    </div>
+
+    <!-- VISTA 2: PANEL DOCENTE GUÍA -->
+    <div id="adminTab" class="card hidden">
+      <div id="loginBox" class="login-box">
+        <h2>Acceso Docente Guía</h2>
+        <p class="subtitle">Ingrese la contraseña para revisar permisos y consultar el saldo de días.</p>
+        <input type="password" id="adminPassInput" placeholder="Contraseña">
+        <button class="btn btn-primary" onclick="iniciarSesion()">Ingresar</button>
+        <div id="loginError" class="alert alert-err"></div>
+      </div>
+
+      <div id="panelContent" class="hidden">
+        <div class="panel-header">
+          <h2 style="margin:0; text-align:left;">Panel Docente Guía</h2>
+          <button class="btn btn-reject btn-sm" onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" onclick="cambiarSubTab('solicitudesSub', this)">Solicitudes de Permiso</button>
+          <button class="subtab-btn" onclick="cambiarSubTab('saldoSub', this)">Saldo de Días (Año Escolar)</button>
+        </div>
+
+        <div id="solicitudesSub">
+          <p class="subtitle">Seleccione una solicitud en la tabla y use los botones de acción en la parte superior derecha.</p>
+          
+          <div class="toolbar">
+            <button class="btn btn-primary btn-sm" style="width:auto; margin:0;" onclick="cargarSolicitudes()">Actualizar lista</button>
+            <div class="toolbar-actions">
+              <span id="selectedInfo" class="selected-label">Ninguna seleccionada</span>
+              <button class="btn btn-sm btn-approve" id="btnAccionAprobar" onclick="accionSeleccionada('Aprobado')" disabled>Aprobar</button>
+              <button class="btn btn-sm btn-reject" id="btnAccionRechazar" onclick="accionSeleccionada('Rechazado')" disabled>Rechazar</button>
+              <button class="btn btn-sm btn-wa" id="btnAccionWa" onclick="enviarWhatsAppSeleccionado()" disabled>WhatsApp</button>
+            </div>
+          </div>
+          
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sel.</th>
+                  <th>ID</th>
+                  <th>Estudiante / Grado</th>
+                  <th>Padre / DUI / Tel</th>
+                  <th>Día Falta</th>
+                  <th>Razón</th>
+                  <th>Constancia</th>
+                  <th>Tipo</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="tablaBody">
+                <tr><td colspan="9" style="text-align:center;">Cargando solicitudes...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="saldoSub" class="hidden">
+          <p class="subtitle">Basado en 200 días lectivos con un límite máximo de 30 inasistencias injustificadas aprobadas al año. Las faltas justificadas (con constancia) no descuentan saldo.</p>
+          
+          <div class="resumen-bar">
+            <div class="stat-pill">Año escolar: 200 días lectivos</div>
+            <div class="stat-pill">Límite injustificadas: 30 faltas</div>
+            <div class="stat-pill">Justificadas: No restan saldo</div>
+          </div>
+
+          <div class="search-box">
+            <input type="text" id="buscadorSaldo" placeholder="Buscar estudiante por nombre, grado o sección..." oninput="filtrarSaldo()">
+          </div>
+
+          <button class="btn btn-primary btn-sm" style="width:auto; margin:0 0 10px;" onclick="cargarSaldoDias()">Actualizar saldo</button>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Estudiante</th>
+                  <th>Grado / Sección</th>
+                  <th>Justificadas (no restan)</th>
+                  <th>Injustificadas (restan)</th>
+                  <th>Total Aprobadas</th>
+                  <th>Pendientes</th>
+                  <th>Días Disponibles</th>
+                  <th>Uso del límite (30 días)</th>
+                </tr>
+              </thead>
+              <tbody id="tablaSaldoBody">
+                <tr><td colspan="8" style="text-align:center;">Cargando datos...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ TU URL /exec DE GOOGLE APPS SCRIPT
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzhCovR4yL3RN04uLnjDRFeopDgtYarZUOYvK0oSklkszD5b5LUvWsfjP0IjnbGfhg-Hw/exec';
+
+    let passActual = '';
+    let datosSaldoCache = [];
+    let solicitudesCache = [];
+    let solicitudSeleccionada = null;
+
+    async function callAPI(payload) {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        throw new Error('Error de red al conectar con el servidor.');
+      }
+      return await response.json();
+    }
+
+    document.getElementById('dui').addEventListener('input', function(e) {
+      let soloNumeros = e.target.value.replace(/\D/g, '').slice(0, 9);
+      e.target.value = soloNumeros.length > 1
+        ? soloNumeros.slice(0, -1) + '-' + soloNumeros.slice(-1)
+        : soloNumeros;
+    });
+
+    document.getElementById('telefono').addEventListener('input', function(e) {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12);
+    });
+
+    function resetearSaldoPadreUI() {
+      document.getElementById('spDisponibles').textContent = '30';
+    }
+
+    async function actualizarSaldoPadre() {
+      const est = document.getElementById('estudiante').value.trim();
+      const grd = document.getElementById('grado').value;
+      const sec = document.getElementById('seccion').value;
+
+      if (!est) {
+        resetearSaldoPadreUI();
+        return;
+      }
+
+      document.getElementById('spDisponibles').textContent = '...';
+      try {
+        const info = await callAPI({
+          action: 'consultarSaldoEstudiante',
+          estudiante: est,
+          grado: grd,
+          seccion: sec
+        });
+        document.getElementById('spDisponibles').textContent = info ? info.disponibles : '30';
+      } catch (err) {
+        resetearSaldoPadreUI();
+      }
+    }
+
+    document.getElementById('estudiante').addEventListener('blur', actualizarSaldoPadre);
+    document.getElementById('grado').addEventListener('change', actualizarSaldoPadre);
+    document.getElementById('seccion').addEventListener('change', actualizarSaldoPadre);
+
+    function cambiarTab(id, btn) {
+      document.getElementById('formTab').classList.add('hidden');
+      document.getElementById('adminTab').classList.add('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.remove('hidden');
+      btn.classList.add('active');
+      if (id === 'adminTab' && passActual) cargarSolicitudes();
+    }
+
+    function cambiarSubTab(id, btn) {
+      document.getElementById('solicitudesSub').classList.add('hidden');
+      document.getElementById('saldoSub').classList.add('hidden');
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.remove('hidden');
+      btn.classList.add('active');
+      if (id === 'saldoSub' && passActual) cargarSaldoDias();
+      if (id === 'solicitudesSub' && passActual) cargarSolicitudes();
+    }
+
+    async function cargarSaldoDias() {
+      const tbody = document.getElementById('tablaSaldoBody');
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">Calculando saldos...</td></tr>';
+      try {
+        const lista = await callAPI({ action: 'obtenerSaldoDias', pass: passActual });
+        datosSaldoCache = lista || [];
+        renderizarSaldo(datosSaldoCache);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:red;">Error: ${err.message}</td></tr>`;
+      }
+    }
+
+    function filtrarSaldo() {
+      const q = document.getElementById('buscadorSaldo').value.toLowerCase().trim();
+      const filtrados = datosSaldoCache.filter(item =>
+        item.estudiante.toLowerCase().includes(q) ||
+        item.grado.toLowerCase().includes(q) ||
+        item.seccion.toLowerCase().includes(q)
+      );
+      renderizarSaldo(filtrados);
+    }
+
+    function renderizarSaldo(lista) {
+      const tbody = document.getElementById('tablaSaldoBody');
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;">No hay registros de estudiantes.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.map(item => {
+        const fillClass = item.injustificadas >= item.limite ? 'fill-danger'
+                        : item.injustificadas >= 20 ? 'fill-warn'
+                        : 'fill-ok';
+        const alerta = item.injustificadas >= item.limite ? ' <span class="badge bg-rechazado">Límite alcanzado</span>' : '';
+
+        return `
+          <tr>
+            <td><strong>${item.estudiante}</strong>${alerta}</td>
+            <td>${item.grado} - ${item.seccion}</td>
+            <td><span class="badge bg-justificada">${item.justificadas}</span></td>
+            <td><span class="badge bg-injustificada">${item.injustificadas} / ${item.limite}</span></td>
+            <td><strong>${item.aprobadas}</strong></td>
+            <td>${item.pendientes}</td>
+            <td><strong>${item.disponibles} días</strong></td>
+            <td>
+              <div class="progress-bg">
+                <div class="progress-fill ${fillClass}" style="width:${item.porcentaje}%;"></div>
+              </div>
+              <small>${item.porcentaje}% usado</small>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function iniciarSesion() {
+      const input = document.getElementById('adminPassInput').value;
+      const errBox = document.getElementById('loginError');
+      errBox.style.display = 'none';
+      try {
+        const valido = await callAPI({ action: 'verificarPassword', pass: input });
+        if (valido === true) {
+          passActual = input;
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('panelContent').classList.remove('hidden');
+          cargarSolicitudes();
+        } else {
+          errBox.textContent = 'Contraseña incorrecta.';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        errBox.textContent = 'Error de conexión: ' + err.message;
+        errBox.style.display = 'block';
+      }
+    }
+
+    function cerrarSesion() {
+      passActual = '';
+      datosSaldoCache = [];
+      solicitudesCache = [];
+      solicitudSeleccionada = null;
+      actualizarToolbar();
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('panelContent').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
+    }
+
+    document.getElementById('adminPassInput').addEventListener('keyup', function(e) {
+      if (e.key === 'Enter') iniciarSesion();
+    });
+
+    document.getElementById('permisoForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnEnviar');
+      const msg = document.getElementById('mensajeForm');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      msg.style.display = 'none';
+
+      const datos = {
+        padre: document.getElementById('padre').value.trim().toUpperCase(),
+        dui: document.getElementById('dui').value.trim(),
+        telefono: document.getElementById('telefono').value.replace(/\D/g, ''),
+        estudiante: document.getElementById('estudiante').value.trim().toUpperCase(),
+        grado: document.getElementById('grado').value.trim().toUpperCase(),
+        seccion: document.getElementById('seccion').value.trim().toUpperCase(),
+        fechaFalta: document.getElementById('fechaFalta').value,
+        razon: document.getElementById('razon').value.trim().toUpperCase(),
+        archivoBase64: '',
+        archivoNombre: '',
+        archivoTipo: ''
+      };
+
+      const fileInput = document.getElementById('archivo');
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        if (file.size > 5 * 1024 * 1024) {
+          mostrarMensaje(msg, 'El archivo supera los 5 MB permitidos.', false);
+          btn.disabled = false;
+          btn.textContent = 'Enviar Solicitud de Permiso';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          datos.archivoBase64 = evt.target.result.split(',')[1];
+          datos.archivoNombre = file.name;
+          datos.archivoTipo = file.type;
+          enviarAlServidor(datos, btn, msg);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        enviarAlServidor(datos, btn, msg);
+      }
+    });
+
+    async function enviarAlServidor(datos, btn, msg) {
+      try {
+        const res = await callAPI({ action: 'guardarPermiso', datos });
+        btn.disabled = false;
+        btn.textContent = 'Enviar Solicitud de Permiso';
+        mostrarMensaje(msg, res.mensaje, res.ok);
+        if (res.ok) {
+          document.getElementById('permisoForm').reset();
+          resetearSaldoPadreUI();
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Enviar Solicitud de Permiso';
+        mostrarMensaje(msg, 'Error de conexión: ' + err.message, false);
+      }
+    }
+
+    function mostrarMensaje(el, texto, ok) {
+      el.textContent = texto;
+      el.className = 'alert ' + (ok ? 'alert-ok' : 'alert-err');
+      el.style.display = 'block';
+    }
+
+    function crearEnlaceWhatsApp(item) {
+      let tel = (item.telefono || '').replace(/\D/g, '');
+      if (!tel) return '';
+      if (tel.length === 8) tel = '503' + tel;
+      const mensaje = `Hola ${item.padre}, le notificamos sobre la solicitud de permiso escolar *${item.id}* para el estudiante *${item.estudiante}* (${item.grado} - ${item.seccion}) del día *${item.fechaFalta}*.\n\nTipo: *${item.tipo}*\nEstado actual: *${item.estado.toUpperCase()}*.`;
+      return `https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`;
+    }
+
+    function actualizarToolbar() {
+      const info = document.getElementById('selectedInfo');
+      const btnAprobar = document.getElementById('btnAccionAprobar');
+      const btnRechazar = document.getElementById('btnAccionRechazar');
+      const btnWa = document.getElementById('btnAccionWa');
+
+      if (!solicitudSeleccionada) {
+        info.textContent = 'Ninguna seleccionada';
+        btnAprobar.disabled = true;
+        btnRechazar.disabled = true;
+        btnWa.disabled = true;
+        return;
+      }
+
+      info.textContent = `Sel: ${solicitudSeleccionada.id}`;
+      btnAprobar.disabled = false;
+      btnRechazar.disabled = false;
+      btnWa.disabled = !crearEnlaceWhatsApp(solicitudSeleccionada);
+    }
+
+    function seleccionarFila(index) {
+      solicitudSeleccionada = solicitudesCache[index] || null;
+      document.querySelectorAll('#tablaBody tr').forEach((tr, i) => {
+        tr.classList.toggle('selected-row', i === index);
+      });
+      const radio = document.querySelector(`input[name="selSolicitud"][value="${index}"]`);
+      if (radio) radio.checked = true;
+      actualizarToolbar();
+    }
+
+    async function accionSeleccionada(nuevoEstado) {
+      if (!solicitudSeleccionada) return;
+      if (!confirm(`¿Seguro que deseas marcar el permiso ${solicitudSeleccionada.id} como ${nuevoEstado}?`)) return;
+      try {
+        const res = await callAPI({
+          action: 'actualizarEstado',
+          fila: solicitudSeleccionada.fila,
+          nuevoEstado,
+          pass: passActual
+        });
+        if (res.ok) cargarSolicitudes();
+        else alert(res.mensaje);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function enviarWhatsAppSeleccionado() {
+      if (!solicitudSeleccionada) return;
+      const waUrl = crearEnlaceWhatsApp(solicitudSeleccionada);
+      if (waUrl) window.open(waUrl, '_blank');
+    }
+
+    async function cargarSolicitudes() {
+      const tbody = document.getElementById('tablaBody');
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">Cargando...</td></tr>';
+      solicitudSeleccionada = null;
+      actualizarToolbar();
+
+      try {
+        const lista = await callAPI({ action: 'obtenerSolicitudes', pass: passActual });
+        solicitudesCache = lista || [];
+        if (!solicitudesCache.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;">No hay solicitudes registradas.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = solicitudesCache.map((item, idx) => {
+          const badgeEstado = item.estado === 'Aprobado' ? 'bg-aprobado' :
+                              item.estado === 'Rechazado' ? 'bg-rechazado' : 'bg-pendiente';
+          const badgeTipo = item.tipo === 'JUSTIFICADA' ? 'bg-justificada' : 'bg-injustificada';
+          const linkArchivo = item.archivoUrl && item.archivoUrl !== 'Sin adjunto'
+            ? `<a href="${item.archivoUrl}" target="_blank" onclick="event.stopPropagation()">Ver archivo</a>`
+            : 'No adjuntó';
+
+          return `
+            <tr onclick="seleccionarFila(${idx})">
+              <td style="text-align:center;">
+                <input type="radio" name="selSolicitud" value="${idx}" onclick="event.stopPropagation(); seleccionarFila(${idx});">
+              </td>
+              <td><strong>${item.id}</strong></td>
+              <td>${item.estudiante} &nbsp;|&nbsp; <small>${item.grado} - ${item.seccion}</small></td>
+              <td>${item.padre} &nbsp;|&nbsp; <small>DUI: ${item.dui}</small> &nbsp;|&nbsp; <small>Tel: ${item.telefono || 'N/A'}</small></td>
+              <td>${item.fechaFalta}</td>
+              <td>${item.razon}</td>
+              <td>${linkArchivo}</td>
+              <td><span class="badge ${badgeTipo}">${item.tipo}</span></td>
+              <td><span class="badge ${badgeEstado}">${item.estado}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:red;">${err.message}</td></tr>`;
+      }
+    }
+  </script>
+</body>
+</html>
